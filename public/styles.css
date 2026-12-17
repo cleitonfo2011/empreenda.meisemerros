@@ -444,3 +444,5 @@ h1 em { color: #52764a; }
 
 .conversion-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
 .final-cta .conversion-actions { justify-content: center; }
+.sales-page .conversion-actions .secondary-link { margin-top: 0; }
+.sales-page [data-purchase-entry][hidden] { display: none; }
