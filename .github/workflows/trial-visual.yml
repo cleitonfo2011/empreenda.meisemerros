@@ -1,0 +1,37 @@
+name: Trial visual comparison
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      LANDING_KIND: empreenda
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: |
+          git worktree add --detach "$RUNNER_TEMP/landing-before" ad1e97904a9d63ea8dc67b14dbce121b301ae1cf
+          PORT=3200 node server.mjs >"$RUNNER_TEMP/after.log" 2>&1 &
+          (cd "$RUNNER_TEMP/landing-before" && PORT=3100 node server.mjs) >"$RUNNER_TEMP/before.log" 2>&1 &
+          npm install --prefix "$RUNNER_TEMP/browser" playwright@1.56.1
+          cp scripts/trial-visual.mjs "$RUNNER_TEMP/browser/"
+          "$RUNNER_TEMP/browser/node_modules/.bin/playwright" install --with-deps chromium
+          for port in 3100 3200; do
+            curl --retry 15 --retry-connrefused --retry-delay 2 -fsS "http://127.0.0.1:$port/" -o /dev/null
+          done
+          node "$RUNNER_TEMP/browser/trial-visual.mjs"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: comparativo-${{ env.LANDING_KIND }}
+          path: comparativo/*.png
+          if-no-files-found: warn
