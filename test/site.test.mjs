@@ -19,7 +19,7 @@ test('página, recursos e barreira de vendas funcionam juntos', async t => {
   const page = await fetch(base);
   assert.equal(page.status, 200);
   const html = await page.text();
-  assert.match(html, /12 meses por R\$ 147/);
+  assert.match(html, /R\$<\/span> 147/);
   assert.match(html, /Por que não uma planilha ou app grátis/);
   assert.match(html, /id="demo"/);
   assert.match(html, /demo-poster.jpg/);
@@ -53,7 +53,7 @@ test('página, recursos e barreira de vendas funcionam juntos', async t => {
   assert.equal((await fetch(base + '/arquivo-inexistente')).status, 404);
 });
 
-test('landing mantém compra principal, teste condicionado e carrossel real', async () => {
+test('landing prioriza a entrada no app, condiciona o teste e preserva compra e carrossel', async () => {
   const server = makeServer().listen(0, '127.0.0.1');
   await once(server, 'listening');
   try {
@@ -61,11 +61,13 @@ test('landing mantém compra principal, teste condicionado e carrossel real', as
     const html = await (await fetch(base)).text();
     const js = await (await fetch(base + '/app.js')).text();
     assert.match(html, /data-analytics="hero_cta"/);
-    assert.match(html, /id="hero-trial-option" hidden/);
+    assert.match(html, /data-app-entry data-analytics="hero_cta"/);
+    assert.match(html, /data-purchase-entry href="#fundadores" hidden/);
+    assert.match(html, /id="teste-gratis"[^>]*hidden/);
     assert.match(html, /id="feature-carousel"/);
     assert.equal((html.match(/class="feature-card"/g) || []).length, 5);
     assert.match(html, /checkout-button[^>]*disabled/);
-    assert.match(js, /showTrial\(hint.trialAvailable, hint.durationDays\)/);
+    assert.match(js, /showTrial\(hint.trialAvailable, hint.durationDays, hint.revision\)/);
     assert.match(js, /data-carousel-next/);
   } finally { await new Promise(resolve => server.close(resolve)); }
 });
