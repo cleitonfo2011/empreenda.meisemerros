@@ -6,7 +6,7 @@ export function renderCommercialOffer(offer,root=document){
  const cardAvailable=offer.available && offer.initial_payment_methods?.includes('card');
  if(cardPrice)cardPrice.hidden=!cardAvailable;
  const title=offer.available?offer.title:'MEI Sem Erros · novas adesões indisponíveis';
- text('.offer-tag',title);text('.offer-intro .eyebrow',title);text('.final-cta .button','Conhecer a oferta atual ↑');
+ text('.offer-tag',title);text('.offer-intro .eyebrow',title);
  for(const node of root.querySelectorAll('.faq-list details'))if(/147|renovação|100 vagas|três anos|Como faço o pagamento/i.test(node.textContent))node.hidden=true;
  if(!offer.available){text('.hero .micro','Consulte a disponibilidade de novas adesões');text('.price-card .price','Indisponível');text('.monthly-equivalent','');text('.renewal','As condições de quem já contratou são preservadas.');text('.price-description','Novas vendas dependem de habilitação do responsável.');text('.offer-intro p:not(.eyebrow)','As vagas anteriores permanecem vinculadas aos contratos já confirmados.');}
  else{

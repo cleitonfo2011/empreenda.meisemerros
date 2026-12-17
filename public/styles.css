@@ -441,3 +441,6 @@ h1 em { color: #52764a; }
 .sales-page .hero { grid-template-columns: minmax(0, 1fr); max-width: 820px; gap: 0; padding-block: 38px 42px; }
 .sales-page .hero-copy { max-width: 760px; }
 @media (max-width:760px) { .sales-page .hero { padding-block: 28px 30px; } }
+
+.conversion-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
+.final-cta .conversion-actions { justify-content: center; }
