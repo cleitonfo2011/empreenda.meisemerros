@@ -11,9 +11,9 @@ async function clientFlow(available, checkoutResponse) {
   const button = { disabled: true, firstChild: { textContent: '' }, addEventListener: (_, fn) => { click = fn; } };
   const status = { textContent: '' };
   runInNewContext(client, {
-    document: { querySelector: selector => selector === '.checkout-button' ? button : status },
+    document: { querySelector: selector => selector === '.checkout-button' ? button : selector === '.checkout-status' ? status : null },
     fetch: async path => path === '/api/offer' ? { ok: true, json: async () => ({ available }) } : checkoutResponse,
-    URL,
+    URL, URLSearchParams,
     window: { location: { assign: url => redirects.push(url) } },
   });
   await new Promise(resolve => setImmediate(resolve));

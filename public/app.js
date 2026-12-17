@@ -1,39 +1,75 @@
 const button = document.querySelector('.checkout-button');
 const status = document.querySelector('.checkout-status');
 
-// O aplicativo registra a indicação em cookie próprio e retorna à página limpa.
-// Nenhum identificador de cliente ou credencial é enviado na URL.
-const referralCode = new URL(window.location.href || 'https://empreenda.meisemerros.com.br/').searchParams.get('ref');
-if (referralCode && /^[vi][0-9a-f]{32}$/.test(referralCode)) {
+const campaignValues = {
+  utm_source: ['instagram', 'whatsapp', 'sms', 'facebook', 'google'],
+  utm_medium: ['organic_social', 'messaging', 'sms', 'paid_social', 'cpc'],
+  utm_campaign: ['teste_gratis', 'montenegro'],
+  utm_content: ['bio', 'stories', 'mensagem', 'lote_validacao', 'anuncio'],
+};
+
+const landing = new URL(window.location.href || 'https://empreenda.meisemerros.com.br/');
+const referralCode = landing.searchParams.get('ref');
+const validReferral = /^[vi][0-9a-f]{32}$/.test(referralCode || '');
+const tracking = new URLSearchParams();
+let campaignReturn = new URLSearchParams();
+try {
+  const key = 'trial-campaign-return';
+  if (!validReferral) {
+    campaignReturn = new URLSearchParams(window.sessionStorage.getItem(key) || '');
+    window.sessionStorage.removeItem(key);
+  }
+} catch { /* The visit works with storage disabled. */ }
+for (const [key, values] of Object.entries(campaignValues)) {
+  const value = landing.searchParams.get(key) ?? campaignReturn.get(key);
+  if (values.includes(value)) tracking.set(key, value);
+}
+function withCampaign(href) {
+  const target = new URL(href);
+  for (const [key, value] of tracking) target.searchParams.set(key, value);
+  return target.href;
+}
+const loginHref = withCampaign('https://app.meisemerros.com.br/?login=1');
+const appEntries = document.querySelectorAll?.('[data-app-entry]') || [];
+for (const link of appEntries) link.href = loginHref;
+
+if (validReferral) {
+  try {
+    if (tracking.size) window.sessionStorage.setItem('trial-campaign-return', tracking.toString());
+    else window.sessionStorage.removeItem('trial-campaign-return');
+  } catch { /* Referral capture does not depend on campaign context. */ }
   window.location.replace('https://app.meisemerros.com.br/api/referrals/capture?ref=' + encodeURIComponent(referralCode));
 }
 
 const trialOffer = document.querySelector('#teste-gratis');
-if (trialOffer && !referralCode) {
-  const showTrial = (available, days) => {
-    const show = available === true && [7, 15, 30].includes(days);
+if (trialOffer && !validReferral) {
+  const showTrial = (available, days, revision) => {
+    const show = available === true && Number.isSafeInteger(revision) && revision > 0 && [7, 15, 30].includes(days);
     trialOffer.hidden = !show;
-    const heroTrial = document.querySelector('#hero-trial-option');
-    if (heroTrial) heroTrial.hidden = !show;
+    for (const link of appEntries) {
+      const label = link.querySelector('[data-app-entry-label]');
+      if (label) label.textContent = show ? `Testar grátis por ${days} dias` : 'Acessar o app';
+    }
     if (show) document.querySelectorAll?.('[data-trial-days]')?.forEach(node => { node.textContent = String(days); });
   };
   let revision = 0;
   const refreshTrial = async () => {
     const request = ++revision;
     try {
-      const response = await fetch('https://app.meisemerros.com.br/api/referrals/bind', { credentials: 'include', cache: 'no-store' });
+      const response = await fetch('https://app.meisemerros.com.br/api/referrals/bind', { credentials: 'include', cache: 'no-store', signal: AbortSignal.timeout(5000) });
       if (!response.ok) throw Error('offer');
       const hint = await response.json();
       if (request !== revision) return;
       if (hint.referralPresent === true) {
-        showTrial(hint.trialAvailable, hint.durationDays);
+        showTrial(hint.trialAvailable, hint.durationDays, hint.revision);
         return;
       }
-      const publicResponse = await fetch('https://app.meisemerros.com.br/api/trial-offer', { credentials: 'omit', cache: 'no-store' });
+      if (hint.referralPresent !== false) throw Error('invalid_offer');
+      const publicResponse = await fetch('https://app.meisemerros.com.br/api/trial-offer', { credentials: 'omit', cache: 'no-store', signal: AbortSignal.timeout(5000) });
       if (!publicResponse.ok) throw Error('offer');
       const offer = await publicResponse.json();
-      if (request === revision) showTrial(offer.available, offer.durationDays);
-    } catch { if (request === revision) showTrial(false, null); }
+      if (request === revision) showTrial(offer.available, offer.durationDays, offer.revision);
+    } catch { if (request === revision) showTrial(false, null, null); }
   };
   void refreshTrial();
   window.addEventListener?.('focus', refreshTrial);
@@ -55,6 +91,10 @@ if (button && status) {
       renderCommercialOffer(offer);
     }
     if (offer.available === true) {
+      document.querySelectorAll?.('[data-purchase-entry]')?.forEach(link => {
+        link.hidden = false;
+        if (offer.commercial && offer.code !== 'founders') link.textContent = 'Conhecer a oferta atual →';
+      });
       button.disabled = false;
       setCheckoutLabel(offer.commercial ? 'Contratar ' + offer.title + ' →' : checkoutLabel);
       status.textContent = 'Pagamento seguro pela Stripe após entrar na sua conta.';
@@ -90,7 +130,7 @@ if (button && status) {
       const target = new URL(data.url);
       if (target.protocol !== 'https:' || target.hostname !== 'app.meisemerros.com.br' || !['/fundadores', '/assinatura'].includes(target.pathname)) throw new Error('invalid_url');
       trackLandingEvent('begin_login');
-      window.location.assign(target.href);
+      window.location.assign(withCampaign(target.href));
     } catch {
       status.textContent = checkoutError;
       setCheckoutLabel(currentOffer?.commercial ? 'Contratar ' + currentOffer.title + ' →' : checkoutLabel);
