@@ -58,7 +58,7 @@ Complemento: Finanças, precificação e acompanhamento do limite do MEI.
 
 Condição legível: Pagamento único antecipado. Garantia comercial de 30 dias. Oferta limitada aos primeiros 100 participantes. Consulte disponibilidade e condições.
 
-Legenda: Organize as movimentações do negócio, revise seus preços e acompanhe o faturamento pelo celular. A condição Primeiros 100 inclui 12 meses por R$ 147 em pagamento único antecipado, com garantia comercial de 30 dias. Confira as condições e a disponibilidade na página.
+Legenda: Organize as movimentações do negócio, revise seus preços e acompanhe o faturamento pelo celular. A condição Primeiros 100 inclui 12 meses por R$ 147 em pagamento único antecipado, com garantia comercial de 7 dias. Confira as condições e a disponibilidade na página.
 
 CTA: Conhecer a oferta
 
@@ -76,7 +76,7 @@ Adaptação proposta do roteiro do documento, para revisão do Cleiton. A frase 
 
 **27–40 s:** “Na oferta Primeiros 100, os primeiros participantes têm 12 meses por R$ 147, em pagamento único antecipado.” Colocar o mesmo preço e prazo na tela.
 
-**40–50 s:** “Você tem garantia comercial de 30 dias para conhecer. Toque em saiba mais e confira as condições.”
+**40–50 s:** “Você tem garantia comercial de 7 dias para conhecer. Toque em saiba mais e confira as condições.”
 
 Gravar em ambiente silencioso, com luz de frente e câmera na altura dos olhos. Não dizer que as vagas estão acabando sem informação real.
 
