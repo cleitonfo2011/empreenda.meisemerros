@@ -26,7 +26,8 @@ test('página, recursos e barreira de vendas funcionam juntos', async t => {
   assert.match(html, /wa.me\/5547936183942/);
   assert.doesNotMatch(html, /Verificando a disponibilidade do checkout/);
   assert.match(html, /checkout-button[^>]*disabled/);
-  assert.match(html, /30 dias/);
+  assert.match(html, /7 dias de garantia/);
+  assert.doesNotMatch(html, /30 dias de garantia|Teste por 30 dias/);
   assert.match(html, /R\$ 247,00/);
   assert.match(html, /À VISTA NO PIX/);
   assert.doesNotMatch(html, /cartão à vista/i);
